@@ -25,7 +25,11 @@ fi
 if [ "${1:-}" = --alles ]; then
     rm -rf /etc/flugradar /var/lib/flugradar
     for nutzer in flugradar flugradar-empfang; do
-        if id "$nutzer" >/dev/null 2>&1; then userdel "$nutzer"; fi
+        if id "$nutzer" >/dev/null 2>&1; then
+            # Die Anmeldung am Bildschirm läuft sonst noch kurz nach und verhindert das Löschen
+            systemctl stop "user@$(id -u "$nutzer").service" 2>/dev/null || true
+            userdel "$nutzer"
+        fi
     done
     echo "Das Flugradar ist vollständig entfernt."
 else

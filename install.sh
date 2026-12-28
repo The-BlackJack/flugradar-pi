@@ -16,7 +16,8 @@ export DEBIAN_FRONTEND=noninteractive
 
 sagen() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 abbruch() { printf '\nABBRUCH: %s\n' "$*" >&2; exit 1; }
-paket_da() { apt-cache show "$1" >/dev/null 2>&1; }
+# "apt-cache show" reicht nicht: Es kennt auch Namen von Paketen, die es nicht mehr gibt
+paket_da() { grep -q 'Candidate: [^(]' <<< "$(LC_ALL=C apt-cache policy "$1" 2>/dev/null)"; }
 laeuft() { systemctl is-active --quiet "$1"; }
 # Installiert nur, was fehlt. Vorhandene Pakete werden bewusst nicht aktualisiert:
 # Das könnte auf fertigen Images (z. B. von FR24) nebenbei Systempakete anfassen.
