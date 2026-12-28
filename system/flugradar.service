@@ -1,0 +1,22 @@
+# Webserver des Flugradars. Er liest nur Daten und darf nur die Einstellungen schreiben.
+[Unit]
+Description=Flugradar Webserver
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=flugradar
+ExecStart=/usr/bin/python3 -I /opt/flugradar/server/server.py /etc/flugradar/config.json
+Restart=always
+RestartSec=3
+MemoryMax=120M
+# Absicherung: alles andere auf dem Raspberry ist schreibgeschützt oder unsichtbar
+ProtectSystem=strict
+ReadWritePaths=/etc/flugradar
+InaccessiblePaths=-/var/lib/flugradar
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

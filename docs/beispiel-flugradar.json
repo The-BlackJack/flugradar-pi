@@ -1,0 +1,27 @@
+{
+  "home": { "name": "Köln", "lat": 50.9331, "lon": 6.95 },
+  "timezone": "Europe/Berlin",
+  "source": "receiver",
+  "fr24": { "enabled": true },
+  "airports": [
+    { "id": "EDDK", "name": "Köln/Bonn", "clouds": true },
+    { "id": "EDDL", "name": "Düsseldorf", "clouds": true },
+    { "id": "EDDF", "name": "Frankfurt", "clouds": false }
+  ],
+  "fields": [
+    {
+      "id": "EDDK", "name": "Köln/Bonn",
+      "lat": 50.8676, "lon": 7.1345, "elev": 92,
+      "rwy": ["13L", "31R"], "hdg": 136, "len": 3815,
+      "grass": false, "glider": false
+    },
+    {
+      "id": "Muster", "name": "Musterberg",
+      "lat": 50.70, "lon": 7.60, "elev": 300,
+      "rwy": ["07", "25"], "hdg": 72, "len": 900,
+      "grass": true, "glider": true
+    }
+  ],
+  "soaring": { "enabled": true, "field": "Muster" },
+  "screensaver": { "enabled": true, "idle_seconds": 60, "step_seconds": 8 }
+}

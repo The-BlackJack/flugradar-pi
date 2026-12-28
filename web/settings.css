@@ -1,0 +1,177 @@
+/* Einstellungsseite: für Handy und Laptop, hell oder dunkel je nach Gerät */
+:root {
+  color-scheme: light dark;
+  --bg: #f4f6f8;
+  --card: #fff;
+  --line: #ccd5dc;
+  --text: #17212a;
+  --dim: #55636f;
+  --acc: #0b6fa8;
+  --bad: #b3261e;
+  --ok: #1d7a3e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1117;
+    --card: #151e27;
+    --line: #33424f;
+    --text: #e8eef3;
+    --dim: #a3b2be;
+    --acc: #4cc2ff;
+    --bad: #ff8a80;
+    --ok: #5fd38a;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px/1.45 system-ui,
+    'DejaVu Sans',
+    sans-serif;
+}
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px 96px;
+}
+h1 {
+  font-size: 24px;
+  margin: 8px 0 16px;
+}
+h2 {
+  font-size: 19px;
+  margin: 0 0 4px;
+}
+p {
+  margin: 4px 0 12px;
+  color: var(--dim);
+}
+a {
+  color: var(--acc);
+}
+section,
+details,
+#login {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+summary {
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+}
+label {
+  display: block;
+  margin: 10px 0;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.check input {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  align-items: end;
+}
+.search {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.search input {
+  margin: 0;
+  min-width: 0;
+}
+button {
+  min-height: 44px;
+  padding: 8px 14px;
+  margin: 4px 6px 4px 0;
+  font: inherit;
+  color: var(--acc);
+  background: none;
+  border: 1px solid var(--acc);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.search button {
+  margin: 0;
+  flex: none;
+}
+button.main {
+  color: var(--bg);
+  background: var(--acc);
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.5;
+}
+:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 12px 8px;
+  margin: 10px 0;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.error {
+  color: var(--bad);
+}
+.ok {
+  color: var(--ok);
+}
+#bar {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 10px 16px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}

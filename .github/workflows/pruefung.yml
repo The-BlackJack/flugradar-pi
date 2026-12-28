@@ -1,0 +1,95 @@
+# Läuft bei jeder Änderung: schnelle Prüfungen und eine echte Installation auf frischem Debian
+name: Prüfung
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python-Tests
+        run: python3 -m unittest discover tests
+      - name: JavaScript
+        run: for f in web/js/*.js; do node --check "$f"; done
+      - name: Shell-Skripte
+        run: shellcheck install.sh uninstall.sh system/bildschirm.sh
+
+  installation:
+    name: Debian ${{ matrix.debian }}, ${{ matrix.modus }}
+    runs-on: ubuntu-24.04-arm          # gleiche Prozessorart wie der Raspberry
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        debian: [bookworm, trixie]
+        modus: [internet, stick]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Debian mit systemd starten
+        run: |
+          printf 'FROM debian:${{ matrix.debian }}\nRUN apt-get update && apt-get install -y systemd systemd-sysv dbus python3 kmod udev procps debconf\nCMD ["/sbin/init"]\n' | docker build -t pi -
+          docker run -d --name pi --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /tmp -v "$PWD:/quelle:ro" pi
+          sleep 5
+          docker exec pi cp -r /quelle /root/flugradar-pi
+      - name: Ohne FR24-Feeder wird der Modus fr24 abgelehnt
+        run: |
+          if docker exec pi /root/flugradar-pi/install.sh --modus fr24; then exit 1; fi
+          docker exec pi test ! -e /opt/flugradar
+      - name: Installieren
+        run: docker exec pi /root/flugradar-pi/install.sh --modus ${{ matrix.modus }}
+      - name: Läuft der Webserver?
+        run: |
+          docker exec pi systemctl is-active flugradar
+          docker exec pi python3 -c 'import urllib.request as u; print(u.urlopen("http://127.0.0.1:8090/api/config").read().decode()); print(u.urlopen("http://127.0.0.1:8090/settings.html").status)'
+      - name: Zeigt Firefox die Seite an?
+        if: matrix.modus == 'internet'
+        run: |
+          docker exec pi systemctl is-enabled flugradar-bildschirm
+          docker exec -e HOME=/tmp pi timeout 90 firefox-esr --headless --window-size 800,480 --screenshot /tmp/bild.png http://127.0.0.1:8090/
+          docker exec pi test -s /tmp/bild.png
+      - name: Kann das Empfangsprogramm USB-Sticks, und liest das Flugradar seine Daten?
+        if: matrix.modus == 'stick'
+        run: |
+          docker exec -i pi bash -eux <<'SKRIPT'
+          if [ -x /opt/flugradar/readsb ]; then
+              systemctl stop readsb-flugradar
+              ldd /opt/flugradar/readsb | grep rtlsdr
+              mkdir -p /run/readsb
+              /opt/flugradar/readsb --net-only --write-json /run/readsb --quiet & sleep 4
+          else
+              ldd /usr/bin/dump1090-mutability | grep rtlsdr
+              systemctl is-enabled dump1090-mutability
+              mkdir -p /run/dump1090-mutability
+              dump1090-mutability --net-only --write-json /run/dump1090-mutability --quiet & sleep 4
+          fi
+          python3 - <<'PYTHON'
+          import json, urllib.request
+          answer = json.load(urllib.request.urlopen("http://127.0.0.1:8090/api/aircraft"))
+          print(answer)
+          assert answer["error"] is None
+          PYTHON
+          kill %1
+          SKRIPT
+      - name: Aktualisieren behält die Einstellungen
+        run: |
+          docker exec -i pi bash -eux <<'SKRIPT'
+          python3 - <<'PYTHON'
+          import json
+          p = "/etc/flugradar/config.json"
+          c = json.load(open(p)); c["home"] = {"name": "Test", "lat": 50.0, "lon": 8.0}; json.dump(c, open(p, "w"))
+          PYTHON
+          /root/flugradar-pi/install.sh
+          grep '"Test"' /etc/flugradar/config.json
+          SKRIPT
+      - name: Entfernen
+        run: |
+          docker exec pi /root/flugradar-pi/uninstall.sh --alles
+          docker exec pi bash -c 'test ! -e /opt/flugradar && test ! -e /etc/flugradar && ! id flugradar && ! systemctl cat flugradar'
+      - name: Meldungen bei Fehlern
+        if: failure()
+        run: docker exec pi journalctl -n 150 --no-pager

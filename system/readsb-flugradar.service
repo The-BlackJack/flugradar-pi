@@ -1,0 +1,15 @@
+# Empfangsprogramm für den USB-Stick, nur ohne FR24 (install.sh --modus stick)
+[Unit]
+Description=ADS-B-Empfang für das Flugradar (readsb)
+After=network.target
+
+[Service]
+User=flugradar-empfang
+RuntimeDirectory=readsb
+# Verstärkung ändern: --gain auto oder ein Wert von 0 bis 49.6
+ExecStart=/opt/flugradar/readsb --device-type rtlsdr --gain auto --write-json /run/readsb --write-json-every 1 --stats-every 60 --quiet
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

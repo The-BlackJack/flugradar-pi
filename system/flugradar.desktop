@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Flugradar
+Comment=Flugradar beim Anmelden bildschirmfüllend starten
+Exec=/opt/flugradar/system/bildschirm.sh desktop

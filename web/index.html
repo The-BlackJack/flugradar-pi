@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Flugradar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav" aria-label="Modus">
+  <div id="time"><b></b><span></span></div>
+  <button data-mode="radar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.4 5.6"/></svg>Radar</button>
+  <button data-mode="runway"><svg viewBox="0 0 24 24"><path d="M8 21 10 3h4l2 18zM12 6v2M12 11v2M12 16v2"/></svg>Pisten</button>
+  <button data-mode="clouds"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.2 3.5 3.5 0 0 0 7 18z"/></svg>Wolken</button>
+  <button data-mode="metar"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3"/></svg>METAR</button>
+  <button data-mode="taf"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>TAF</button>
+  <button data-mode="soar"><svg viewBox="0 0 24 24"><path d="M2 11c4-1 7-1 10 1 3-2 6-2 10-1M12 12v5M10 18h4M12 9v3"/></svg>Segelflug</button>
+  <button data-mode="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menü</button>
+</nav>
+<main>
+  <section id="radar">
+    <canvas id="map"></canvas>
+    <div id="count"></div>
+    <div id="tools">
+      <button id="zin" aria-label="Vergrößern">+</button>
+      <button id="zout" aria-label="Verkleinern">−</button>
+      <button id="center" aria-label="Zentrieren"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+      <button id="listbtn" aria-label="Flugzeugliste"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <div id="panel" hidden></div>
+    <div id="attr"></div>
+  </section>
+  <section id="page" hidden></section>
+</main>
+<!-- Reihenfolge wichtig: Jede Datei darf nur beim Laden benutzen, was weiter oben steht -->
+<script src="js/core.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/skysight.js"></script>
+<script src="js/radar.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/fields.js"></script>
+<script src="js/soaring.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

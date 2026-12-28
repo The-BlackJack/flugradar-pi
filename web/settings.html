@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flugradar einstellen</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main>
+  <h1>Flugradar einstellen</h1>
+  <form id="login" hidden>
+    <p>Bitte die PIN eingeben. Sie steht auf dem Bildschirm des Raspberry unter <b>Menü → Einstellungen</b>.</p>
+    <label>PIN <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" required></label>
+    <button class="main">Weiter</button>
+    <p id="loginError" class="error" role="alert"></p>
+  </form>
+
+  <form id="form" hidden>
+    <section>
+      <h2>Standort</h2>
+      <p>Mittelpunkt der Karte. Von hier werden die Entfernungen gemessen.</p>
+      <div class="search"><input id="placeName" placeholder="Ort, z. B. Köln" aria-label="Ort suchen"><button type="button" id="placeSearch">Suchen</button></div>
+      <div id="placeResults" class="results"></div>
+      <label>Name <input data-key="home.name" maxlength="40"></label>
+      <div class="two">
+        <label>Breite <input data-key="home.lat" data-type="number" inputmode="decimal" required></label>
+        <label>Länge <input data-key="home.lon" data-type="number" inputmode="decimal" required></label>
+      </div>
+      <label>Zeitzone <input data-key="timezone" list="zones" required></label>
+      <datalist id="zones"></datalist>
+    </section>
+
+    <section>
+      <h2>Flugzeuge</h2>
+      <label>Woher kommen die Flugzeugdaten?
+        <select data-key="source">
+          <option value="receiver">Eigener Empfang (USB-Stick mit Antenne)</option>
+          <option value="internet">Internet (adsb.lol), ohne Stick</option>
+          <option value="none">Keine Flugzeuge, nur Wetter</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" data-key="routes"> Flugroute beim Antippen zeigen (fragt adsbdb.com)</label>
+      <label class="check"><input type="checkbox" data-key="fr24.enabled"> Status des FR24-Feeders anzeigen</label>
+    </section>
+
+    <section>
+      <h2>Flughäfen für METAR und TAF</h2>
+      <p>Höchstens sechs. „Wolken“ zeigt den Flughafen zusätzlich in der Wolkenansicht.</p>
+      <div id="airports"></div>
+      <button type="button" id="stationSearch">Flughäfen in der Nähe suchen</button>
+      <button type="button" id="airportAdd">Selbst eintragen</button>
+      <div id="stationResults" class="results"></div>
+    </section>
+
+    <section>
+      <h2>Eigene Plätze</h2>
+      <p>Höchstens vier Flugplätze für die Ansichten Pisten, Wolken und Segelflug.</p>
+      <div id="fields"></div>
+      <div class="search"><input id="fieldCode" placeholder="ICAO-Kennung, z. B. EDDK" maxlength="4" aria-label="ICAO-Kennung"><button type="button" id="fieldSearch">Übernehmen</button></div>
+      <button type="button" id="fieldAdd">Platz ohne Kennung eintragen</button>
+      <p id="fieldNote" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Segelflugwetter</h2>
+      <label class="check"><input type="checkbox" data-key="soaring.enabled"> Segelflugwetter anzeigen</label>
+      <label>Hauptplatz <select data-key="soaring.field" id="mainField"></select></label>
+      <label>SkySight-Client-ID (freiwillig) <input data-key="skysight.client_id" autocomplete="off" maxlength="100"></label>
+      <p>Nur mit SkySight-Abo. Ohne ID erscheint eine Schätzung aus freien DWD-Daten.</p>
+    </section>
+
+    <section>
+      <h2>Bildschirmschoner</h2>
+      <label class="check"><input type="checkbox" data-key="screensaver.enabled"> Ansichten automatisch wechseln</label>
+      <div class="two">
+        <label>Start nach (Sekunden) <input data-key="screensaver.idle_seconds" data-type="number" inputmode="numeric" required></label>
+        <label>Wechsel alle (Sekunden) <input data-key="screensaver.step_seconds" data-type="number" inputmode="numeric" required></label>
+      </div>
+      <fieldset id="views"><legend>Ansichten</legend></fieldset>
+    </section>
+
+    <details>
+      <summary>Weitere Einstellungen</summary>
+      <p>Hier musst du normalerweise nichts ändern.</p>
+      <label>Kartenausschnitt beim Start (5 = weit, 13 = nah) <input data-key="map.zoom" data-type="number" inputmode="decimal" required></label>
+      <label>Adresse der Kartenbilder <input data-key="map.tiles" required></label>
+      <label>Hinweis auf der Karte <input data-key="map.attribution"></label>
+      <label>Empfänger (auto, Ordner oder http-Adresse) <input data-key="receiver.url" required></label>
+      <label>FR24-Statusadresse <input data-key="fr24.url" required></label>
+      <div class="two">
+        <label>Internet: Umkreis in km <input data-key="internet.radius_km" data-type="number" inputmode="numeric" required></label>
+        <label>Internet: Abfrage alle (Sekunden) <input data-key="internet.seconds" data-type="number" inputmode="numeric" required></label>
+      </div>
+      <div class="two">
+        <label>Netzwerk * <input data-key="bind" required></label>
+        <label>Port * <input data-key="port" data-type="number" inputmode="numeric" required></label>
+      </div>
+      <p>* Gilt erst nach einem Neustart. Netzwerk 0.0.0.0 heißt: im ganzen Heimnetz erreichbar. 127.0.0.1 heißt: nur am Raspberry selbst.</p>
+    </details>
+
+    <div id="bar"><button class="main">Speichern</button><span id="message" role="status"></span></div>
+  </form>
+  <p><a href="./">Zur Anzeige</a></p>
+</main>
+<script src="js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Zeigt das Flugradar bildschirmfüllend an (Raspberry Pi OS ohne Desktop).
+[Unit]
+Description=Flugradar Bildschirm
+After=flugradar.service systemd-user-sessions.service getty@tty1.service fr24gui.service
+Wants=flugradar.service
+Conflicts=getty@tty1.service fr24gui.service
+
+[Service]
+User=flugradar
+# Eine richtige Anmeldung am ersten Bildschirm: Damit darf der Nutzer ohne Root-Rechte zeichnen
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+ExecStart=/opt/flugradar/system/bildschirm.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
